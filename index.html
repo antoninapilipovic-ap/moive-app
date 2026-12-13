@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="sr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#10131d">
+    <title>Movie App — tvoja filmska lista</title>
+    <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+    <div class="app-shell">
+        <header class="topbar">
+            <a class="brand" href="/" aria-label="Movie App početna">
+                <span class="brand-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5.5h16v13H4zM4 9h16M8 5.5v3.2m4-3.2v3.2m4-3.2v3.2M8 9v9.5m4-9.5v9.5m4-9.5v9.5"/></svg></span>
+                <span>movie<span class="brand-light">app</span></span>
+            </a>
+            <div class="topbar-right"><span class="api-indicator"><i></i> API povezano</span><button class="button button-primary top-add" id="addMovieButton"><span aria-hidden="true">＋</span> Dodaj film</button></div>
+        </header>
+
+        <main>
+            <section class="hero">
+                <div class="hero-copy">
+                    <p class="eyebrow"><span></span> TVOJA LIČNA FILMSKA KOLEKCIJA</p>
+                    <h1>Večeri za film.<br><span>Lista je spremna.</span></h1>
+                    <p class="hero-description">Sačuvaj filmove koje želiš da pogledaš i prati svoju kolekciju na jednom mestu.</p>
+                </div>
+                <div class="hero-art" aria-hidden="true"><div class="art-orbit orbit-one"></div><div class="art-orbit orbit-two"></div><div class="art-screen"><span>✦</span></div><div class="art-star star-one">✦</div><div class="art-star star-two">✧</div><div class="art-star star-three">·</div></div>
+            </section>
+
+            <section class="library" aria-labelledby="libraryTitle">
+                <div class="library-heading">
+                    <div><p class="eyebrow muted-eyebrow">TVOJA BIBLIOTEKA</p><h2 id="libraryTitle">Moji filmovi <span id="movieCount" class="count-badge">0</span></h2></div>
+                    <div class="stats" aria-label="Statistika filmova"><div><strong id="toWatchCount">0</strong><span>za gledanje</span></div><div class="stats-divider"></div><div><strong id="watchedCount">0</strong><span>odgledano</span></div></div>
+                </div>
+
+                <div class="toolbar">
+                    <label class="search-box" for="searchInput"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.2 4.2"/></svg><input id="searchInput" type="search" placeholder="Pretraži po naslovu…" autocomplete="off"><kbd>Ctrl K</kbd></label>
+                    <div class="filter-tabs" role="group" aria-label="Filter filmova"><button class="filter-tab active" data-filter="all">Svi filmovi</button><button class="filter-tab" data-filter="to-watch">Za gledanje</button><button class="filter-tab" data-filter="watched">Odgledani</button></div>
+                    <label class="sort-select"><span class="sr-only">Sortiraj filmove</span><select id="sortSelect"><option value="recent">Nedavno dodati</option><option value="title">Naslov A–Z</option><option value="year">Godina</option><option value="rating">Ocena</option></select><span aria-hidden="true">⌄</span></label>
+                </div>
+
+                <p class="result-message" id="resultMessage" role="status" aria-live="polite"></p>
+                <div class="movie-grid" id="movieGrid" aria-live="polite"></div>
+                <div class="empty-state" id="emptyState" hidden><div class="empty-icon">▱</div><h3 id="emptyTitle">Još nema filmova</h3><p id="emptyCopy">Dodaj prvi film i napravi svoju listu za gledanje.</p><button class="button button-primary" id="emptyAddButton">＋ Dodaj film</button></div>
+            </section>
+        </main>
+        <footer class="footer"><span>Movie App</span><span>REST API <b>·</b> tvoja filmska kolekcija</span></footer>
+    </div>
+
+    <dialog class="movie-dialog" id="movieDialog" aria-labelledby="dialogTitle">
+        <form id="movieForm" class="dialog-form">
+            <div class="dialog-heading"><div><p class="eyebrow muted-eyebrow">FILMSKA KOLEKCIJA</p><h2 id="dialogTitle">Dodaj film</h2></div><button class="icon-button close-dialog" type="button" aria-label="Zatvori">×</button></div>
+            <input type="hidden" id="movieId">
+            <label class="field-label" for="titleInput">Naslov filma <span>*</span><input id="titleInput" name="title" maxlength="120" placeholder="npr. Interstellar" required></label>
+            <div class="field-row"><label class="field-label" for="yearInput">Godina<input id="yearInput" name="year" type="number" min="1888" max="2100" placeholder="2024"></label><label class="field-label" for="genreInput">Žanr<input id="genreInput" name="genre" maxlength="40" placeholder="Drama"></label></div>
+            <div class="field-row"><label class="field-label" for="ratingInput">Ocena (0–10)<input id="ratingInput" name="rating" type="number" min="0" max="10" step="0.1" placeholder="8.5"></label><label class="field-label" for="statusInput">Status<select id="statusInput" name="status"><option value="to-watch">Za gledanje</option><option value="watched">Odgledan</option></select></label></div>
+            <label class="field-label" for="posterInput">Poster URL <small>opciono</small><input id="posterInput" name="poster" type="url" placeholder="https://…"></label>
+            <label class="field-label" for="descriptionInput">Kratak opis <small>opciono</small><textarea id="descriptionInput" name="description" rows="3" maxlength="500" placeholder="O čemu je film?"></textarea></label>
+            <p class="form-error" id="formError" role="alert"></p>
+            <div class="dialog-actions"><button class="button button-quiet close-dialog" type="button">Otkaži</button><button class="button button-primary" id="saveButton" type="submit">Sačuvaj film</button></div>
+        </form>
+    </dialog>
+
+    <dialog class="confirm-dialog" id="deleteDialog" aria-labelledby="deleteTitle"><div class="confirm-content"><span class="delete-mark">!</span><h2 id="deleteTitle">Obrisati film?</h2><p>Film će biti uklonjen iz tvoje kolekcije.</p><div class="dialog-actions"><button class="button button-quiet" id="cancelDelete">Zadrži film</button><button class="button button-danger" id="confirmDelete">Obriši film</button></div></div></dialog>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <script src="/app.js" defer></script>
+</body>
+</html>
